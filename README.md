@@ -27,12 +27,6 @@ All `http` traffic (port 80) is first redirected to `https` (port 443), then red
 - [https://fabric-testbed.net]() --> [https://portal.fabric-testbed.net]()
 - [https://fabric-testbed.net/events]() --> [https://learn.fabric-testbed.net/article-categories/events]()
 
-### whatisfabric.net
-
-- [https://whatisfabric.net]() --> [https://portal.fabric-testbed.net/about/about-fabric]()
-- [https://whatisfabric.net/events]() --> [https://learn.fabric-testbed.net/article-categories/events]()
-
-
 ## Renew Let's Encrypt certificates
 
 Many of the certificates are managed by Let's Encrypt, and as such are checked regularly for renewal.
@@ -53,7 +47,7 @@ The script can be run manually or using a tool like `cron`.
 
 ### Certificate storage
 
-On the deployment host, Let's Encrypt cert state lives under `/root/cert/<name>/` — one subdirectory per domain (`dev/`, `www/`, `base/`, `whatisfabric/`), each containing a full certbot state tree (`accounts/`, `archive/`, `live/`, `renewal/`). These same paths are bind-mounted read-only into the `redirect-nginx` container by `docker-compose.yml`, so the script and nginx must agree on the location or `certbot renew` will report `No renewals were attempted.` against an empty directory.
+On the deployment host, Let's Encrypt cert state lives under `/root/cert/<name>/` — one subdirectory per domain (`dev/`, `www/`, `base/`), each containing a full certbot state tree (`accounts/`, `archive/`, `live/`, `renewal/`). These same paths are bind-mounted read-only into the `redirect-nginx` container by `docker-compose.yml`, so the script and nginx must agree on the location or `certbot renew` will report `No renewals were attempted.` against an empty directory.
 
 `renew-certs.sh` resolves the cert tree through the `CERT_BASE_DIR` environment variable (default `/root/cert`). To run the script against a different cert tree (e.g. a local test setup), override the variable at invocation time:
 
@@ -104,14 +98,6 @@ issuer=C = US, O = Let's Encrypt, CN = E8
 subject=CN = fabric-testbed.net
 notBefore=Feb 20 15:15:41 2026 GMT
 notAfter=May 21 15:15:40 2026 GMT
--- [1] is_lets_encrypt
--- [0] time_to_renew
--- Renew Cert? No
-### Checking certificate expiry for whatisfabric.net ###
-issuer=C = US, O = Let's Encrypt, CN = E7
-subject=CN = whatisfabric.net
-notBefore=Feb 20 15:13:55 2026 GMT
-notAfter=May 21 15:13:54 2026 GMT
 -- [1] is_lets_encrypt
 -- [0] time_to_renew
 -- Renew Cert? No

@@ -40,7 +40,6 @@ HOSTNAMES_TO_CHECK=(
     "dev.fabric-testbed.net,$CERT_BASE_DIR/dev"
     "www.fabric-testbed.net,$CERT_BASE_DIR/www"
     "fabric-testbed.net,$CERT_BASE_DIR/base"
-    "whatisfabric.net,$CERT_BASE_DIR/whatisfabric"
 )
 
 get_days_remaining() {

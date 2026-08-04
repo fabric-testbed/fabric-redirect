@@ -17,7 +17,6 @@ services:
       - /root/cert/dev:/etc/letsencrypt/dev:ro
       - /root/cert/www:/etc/letsencrypt/www:ro
       - /root/cert/base:/etc/letsencrypt/base:ro
-      - /root/cert/whatisfabric:/etc/letsencrypt/whatisfabric:ro
     restart: unless-stopped
 
 networks:
