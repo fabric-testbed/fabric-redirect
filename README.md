@@ -6,6 +6,8 @@ Redirect traffic from legacy FABRIC sites to portal using Nginx
 
 All `http` traffic (port 80) is first redirected to `https` (port 443), then redirects occur as denoted below.
 
+> **Note:** The `/events` rules are nginx prefix matches — any path beginning with `/events` (e.g. `/events/2024`) is caught, and the original subpath is discarded. All matching requests land on the same [https://learn.fabric-testbed.net/article-categories/events]() category page; deep event links do not survive the redirect.
+
 ### redirect.fabric-testbed.net
 
 - [https://redirect.fabric-testbed.net]() --> [https://portal.fabric-testbed.net]()
