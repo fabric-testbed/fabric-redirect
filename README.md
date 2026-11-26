@@ -119,3 +119,29 @@ Alternatively, to receive email alerts instead of Slack notifications, add a `MA
 MAILTO=your@email.com
 0 5 * * * /home/nrig-service/fabric-redirect/scripts/renew-certs.sh >> /home/nrig-service/fabric-redirect/scripts/fabric-redirect.log 2>&1
 ```
+
+## Keep nginx up to date
+
+`docker-compose.yml` tracks the floating `nginx:1` tag, which only advances on the host when the image is pulled again. A long-running container therefore stays on whatever nginx release was current when it was created, including any CVEs fixed since.
+
+The `update-nginx.sh` script in the `scripts/` directory pulls the image and, only if it changed, tests the current config against the new image (`nginx -t`) and recreates `redirect-nginx` (a few seconds of downtime). If the pull or config test fails, the running container is left untouched and the script exits `1`. It shares the lock file with `renew-certs.sh`, so the two never run at the same time.
+
+### Run script manually
+
+```console
+./update-nginx.sh
+```
+
+### Run script using `cron`
+
+Using `crontab -e`, set up a weekly cron job (Sundays at 7:00 UTC, after the daily cert check), with the same logging and Slack alerting as the cert renewal job.
+
+```console
+0 7 * * 0 /home/nrig-service/fabric-redirect/scripts/update-nginx.sh >> /home/nrig-service/fabric-redirect/scripts/fabric-redirect.log 2>&1 || curl -X POST -H 'Content-type: application/json' --data '{"text":"[FABRIC] nginx update failed — check logs"}' https://hooks.slack.com/services/YOUR/WEBHOOK/URL
+```
+
+### Hardening notes
+
+- **HTTP/2 is off** — the site only issues 301 redirects, so HTTP/2 offers no benefit, and leaving it off removes a recurring source of nginx CVEs
+- **`server_tokens off`** — the nginx version is not advertised in response headers or error pages
+- **Read-only config mounts** — `nginx.conf` and `default.conf` are mounted `:ro` in the container
