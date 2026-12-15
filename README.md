@@ -122,9 +122,9 @@ MAILTO=your@email.com
 
 ## Keep nginx up to date
 
-`docker-compose.yml` tracks the floating `nginx:1` tag, which only advances on the host when the image is pulled again. A long-running container therefore stays on whatever nginx release was current when it was created, including any CVEs fixed since.
+`docker-compose.yml` pins nginx to an exact release (`nginx:1.31.11`), so the repo states which version is deployed. A floating tag such as `nginx:1` only advances on the host when the image is pulled again, so the running version depended on when that last happened. When upstream ships a security release, bump the tag in `docker-compose.yml`, then pull the change on the host and run `update-nginx.sh` (or let the weekly cron job apply it).
 
-The `update-nginx.sh` script in the `scripts/` directory pulls the image and, only if it changed, tests the current config against the new image (`nginx -t`) and recreates `redirect-nginx` (a few seconds of downtime). If the pull or config test fails, the running container is left untouched and the script exits `1`. It shares the lock file with `renew-certs.sh`, so the two never run at the same time.
+The `update-nginx.sh` script in the `scripts/` directory pulls the image the compose file names and, only if it differs from the running one, tests the current config against the new image (`nginx -t`) and recreates `redirect-nginx` (a few seconds of downtime). If the pull or config test fails, the running container is left untouched and the script exits `1`. It shares the lock file with `renew-certs.sh`, so the two never run at the same time.
 
 ### Run script manually
 
