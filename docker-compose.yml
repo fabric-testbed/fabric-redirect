@@ -2,7 +2,7 @@ services:
 
   nginx:
     # default port 8443, 80
-    image: nginx:1
+    image: nginx:1.31.11
     container_name: redirect-nginx
     networks:
       - redirect-portal
